@@ -1245,8 +1245,28 @@ async function remoteInit() {
       });
     } catch (e) {}
     if (changed) { lsSet('gb2.pieces', pieces); if (scr === 'lib') renderLib(); }
+    /* live: neue oder geänderte Stücke (z. B. von einem anderen Gerät) sofort zeigen */
+    try {
+      const q = db.collection(coll());
+      if (typeof q.onSnapshot === 'function' && !R.live) {
+        R.live = true;
+        q.onSnapshot(sn => {
+          if (!sn || !sn.docs || (sn.metadata && sn.metadata.fromCache)) return;
+          let ch = false;
+          sn.docs.forEach(d => {
+            const p = d.data();
+            if (!p || !p.id || !p.src) return;
+            const loc = pieces[p.id];
+            if (!loc || (p.updated || 0) > (loc.updated || 0)) { pieces[p.id] = JSON.parse(JSON.stringify(p)); ch = true; }
+          });
+          if (ch) { lsSet('gb2.pieces', pieces); if (scr === 'lib') renderLib(); }
+        }, () => {});
+      }
+    } catch (e) {}
   } catch (e) { /* offline: nur lokal */ }
 }
+/* beim Zurückkehren zur App nochmals nachsehen */
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && R.db && !R.live) remoteInit(); });
 
 /* ---------- Ton: Schwyzerörgeli, Diskant dreichörig, Bass mit Oktave ---------- */
 let ac = null, bus = null, bassBus = null, reed = null, noise = null, master = null;
@@ -1830,10 +1850,10 @@ function buildGKeys() {
   $('gTilt').classList.toggle('hide', S.gmode !== 'oben');
   $('tiltIn').value = S.tilt; $('turnIn').value = S.turn;
   const ph = $('gKeys').parentNode.clientHeight || 430, sc = Math.min(1, (ph - 24) / 532);
-  /* Von oben: Blick vom Kopf hinunter. Kopf-Ende (Knopf 1) oben und nah, Knie-Ende unten und weiter weg. */
+  /* Von oben: Blick vom Kopf hinunter. Kopf-Ende unten und nah, Knie-Ende oben und weiter weg. */
   const tl = Math.max(0, Math.min(80, +S.tilt || 0)), zoom = S.gmode === 'oben' ? Math.min(1.32, 0.86 / (0.55 + 0.45 * Math.cos(tl * Math.PI / 180))) : 1;
-  $('gKeys').style.transform = (S.gmode === 'oben' ? 'rotateZ(' + S.turn + 'deg) rotateX(' + (-tl) + 'deg) ' : '') + 'scale(' + (sc * zoom).toFixed(3) + ')';
-  const kneeTop = S.flip === (S.gmode === 'oben'); const go = $('gOben'); go.classList.remove('hide'); go.children[0].textContent = kneeTop ? '▲ Knie' : '▲ Kopf'; go.children[1].textContent = kneeTop ? '▼ Kopf' : '▼ Knie';
+  $('gKeys').style.transform = (S.gmode === 'oben' ? 'rotateZ(' + S.turn + 'deg) rotateX(' + tl + 'deg) ' : '') + 'scale(' + (sc * zoom).toFixed(3) + ')';
+  const kneeTop = (S.gmode === 'oben') !== !!S.flip; const go = $('gOben'); go.classList.remove('hide'); go.children[0].textContent = kneeTop ? '▲ Knie' : '▲ Kopf'; go.children[1].textContent = kneeTop ? '▼ Kopf' : '▼ Knie';
 }
 function renderGriff(cur, nxt) {
   const hl = S.color;
@@ -1845,7 +1865,9 @@ function renderGriff(cur, nxt) {
   const ov = [];
   BUTTONS.forEach(k => {
     const n = k.r === 2 ? 11 : 10;
-    const i = (S.flip !== (S.gmode === 'oben')) ? k.b - 1 : n - k.b;
+    /* Lehrer und Ich flach: aufrecht wie auf einem Foto (Kopf oben). Von oben: Blick vom Kopf hinunter, Knie oben und weit weg. */
+    const headTop = (S.gmode !== 'oben') !== !!S.flip;
+    const i = headTop ? k.b - 1 : n - k.b;
     const x = colXg(k.r), y = (k.r === 2 ? 4 : 27) + i * 46, id = k.r + '.' + k.b;
     const el = gEls[id];
     el.textContent = gsLetter(k.r, k.b);
