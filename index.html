@@ -9,6 +9,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Cache-Control" content="no-cache">
+<script>window.GB_VERSION="19.12.2026 15:42";(function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.GB_VERSION){var u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString());}}}).catch(function(){});}catch(e){}})();</script>
 <title>Griffblick – Örgeli üben</title>
 <meta name="claude:search" content="Übungs-App fürs Schwyzerörgeli (B-Örgeli B/Es) im Querformat für Tablets. Stücke aus MusicXML, MIDI, MuseScore, PDF, Audiodateien oder Fotos von Noten werden in eine Örgeli-Fassung mit Griffen, Balgrichtung, Begleitstimme und Bass umgeschrieben. Üben mit Notenblatt, Knopfbild mit Buchstaben, Ich-Sicht und Ton im wählbaren Tempo. Dunkles Design, Bibliothek mit eigenen Stücken.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Noto+Music&display=swap" rel="stylesheet">
@@ -2474,6 +2476,7 @@ function renderSet() {
     row('Knöpfe von oben nach unten', 'flip', [['false', 'Wie Vorlage'], ['true', 'Umgedreht']]) +
     row('Bildschirm beim Üben', 'wake', [['true', 'Anlassen'], ['false', 'Normal']]) +
     '</div><div class="note" style="margin-top:16px">Tonbelegung B/Es nach griffschrift-notation.de (Modell Schwyzer-Orgel_B). Melodie-Erkennung mit Basic Pitch von Spotify (Apache-Lizenz 2.0), läuft auf deinem Gerät. Fotos von Noten liest Claude.</div>' +
+    '<div class="note" style="margin-top:8px">App-Version: ' + esc(window.GB_VERSION || 'Claude-Version (immer aktuell)') + '</div>' +
     '<div class="acts"><button class="btnP" data-act="close">Fertig</button></div>';
 }
 
