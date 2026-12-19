@@ -1870,7 +1870,8 @@ function renderGriff(cur, nxt) {
     const i = headTop ? k.b - 1 : n - k.b;
     const x = colXg(k.r), y = (k.r === 2 ? 4 : 27) + i * 46, id = k.r + '.' + k.b;
     const el = gEls[id];
-    el.textContent = gsLetter(k.r, k.b);
+    /* von oben: Buchstaben wie aufgedruckt, also kopfüber gesehen */
+    if (S.gmode === 'oben') el.innerHTML = '<span style="display:inline-block;transform:rotate(180deg)">' + gsLetter(k.r, k.b) + '</span>'; else el.textContent = gsLetter(k.r, k.b);
     let st = 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;transition:background .15s ease,box-shadow .15s ease,transform .15s ease;';
     if (curSet[id] !== undefined) {
       st += 'background:' + hl + ';border:2px solid ' + hl + ';color:#FFFFFF;transform:scale(1.12);box-shadow:0 0 0 6px ' + hl + '40,0 0 26px ' + hl + 'AA;';
