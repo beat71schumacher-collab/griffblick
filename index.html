@@ -213,7 +213,7 @@ select.inp{appearance:auto}
 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
 <div class="seg" id="gMode"><button data-act="gm" data-v="flach">Ich-Sicht flach</button><button data-act="gm" data-v="oben">Von oben</button><button data-act="gm" data-v="lehrer">Lehrer-Sicht</button></div>
 </div>
-<div id="gTilt" style="display:flex;gap:16px;align-items:center;font-size:12px;color:#9AA4B2"><label style="display:flex;gap:8px;align-items:center">Neigung<input id="tiltIn" type="range" min="0" max="85" step="1" style="width:120px;accent-color:#E8EBEF"></label><label style="display:flex;gap:8px;align-items:center">Drehung<input id="turnIn" type="range" min="-60" max="60" step="1" style="width:120px;accent-color:#E8EBEF"></label></div>
+<div id="gTilt" style="display:grid;grid-template-columns:62px 1fr 40px;gap:2px 10px;align-items:center;font-size:12px;color:#9AA4B2"><span>Neigung</span><input id="tiltIn" type="range" min="0" max="85" step="1" style="width:100%;accent-color:#E8EBEF" aria-label="Neigung: flacher oder steiler"><span id="tiltV" style="text-align:right;color:#E8EBEF"></span><span>Seitlich</span><input id="sideIn" type="range" min="-70" max="70" step="1" style="width:100%;accent-color:#E8EBEF" aria-label="Seitlich: von links oder rechts schauen"><span id="sideV" style="text-align:right;color:#E8EBEF"></span><span>Drehung</span><input id="turnIn" type="range" min="-60" max="60" step="1" style="width:100%;accent-color:#E8EBEF" aria-label="Drehung des Bildes"><span id="turnV" style="text-align:right;color:#E8EBEF"></span><span></span><span style="grid-column:2/4;display:flex;gap:8px;align-items:center;margin-top:2px"><button class="btnS" data-act="viewReset" style="height:30px;font-size:12px;padding:0 10px">Zurücksetzen</button><span>oder auf den Knöpfen mit dem Finger ziehen</span></span></div>
 <div id="gBalg" style="height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',Inter,sans-serif;font-size:20px;font-weight:700;letter-spacing:.04em"></div>
 <div style="flex:1;min-height:0;position:relative;perspective:700px;display:flex;justify-content:center;align-items:center;overflow:hidden">
 <div id="gOben" class="hide" style="position:absolute;left:6px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;font-weight:700;color:#9AA4B2;pointer-events:none;z-index:2"><span>▲ Kopf</span><span>▼ Knie</span></div>
@@ -1178,7 +1178,7 @@ async function recOpen(id) {
 function recClose() { if (REC.audio) REC.audio.pause(); $('recBar').classList.add('hide'); }
 
 /* ---------- Einstellungen ---------- */
-const S = Object.assign({ color: '#16A34A', boldIs: 'stoss', preview: true, loop: false, pct: 100, view: 'noten', gmode: 'flach', tilt: 48, turn: 18,
+const S = Object.assign({ color: '#16A34A', boldIs: 'stoss', preview: true, loop: false, pct: 100, view: 'noten', gmode: 'flach', tilt: 48, turn: 18, side: 0,
   tremolo: 'mittel', vol: 0.8, bassOn: true, bassRow: true, written: true, flip: false, r1left: false, wake: true }, lsGet('gb2.settings') || {});
 const saveS = () => lsSet('gb2.settings', S);
 
@@ -1855,11 +1855,12 @@ function buildGKeys() {
   }
   [...$('gMode').children].forEach(b => b.classList.toggle('on', b.dataset.v === S.gmode));
   $('gTilt').classList.toggle('hide', S.gmode !== 'oben');
-  $('tiltIn').value = S.tilt; $('turnIn').value = S.turn;
+  $('tiltIn').value = S.tilt; $('turnIn').value = S.turn; $('sideIn').value = S.side || 0;
+  $('tiltV').textContent = Math.round(S.tilt) + '°'; $('sideV').textContent = Math.round(S.side || 0) + '°'; $('turnV').textContent = Math.round(S.turn) + '°';
   const ph = $('gKeys').parentNode.clientHeight || 430, sc = Math.min(1, (ph - 24) / 532);
   /* Von oben: Blick vom Kopf hinunter. Kopf-Ende unten und nah, Knie-Ende oben und weiter weg. */
   const tl = Math.max(0, Math.min(85, +S.tilt || 0)), zoom = S.gmode === 'oben' ? Math.min(1.32, 0.86 / (0.55 + 0.45 * Math.cos(tl * Math.PI / 180))) : 1;
-  $('gKeys').style.transform = (S.gmode === 'oben' ? 'rotateZ(' + S.turn + 'deg) rotateX(' + tl + 'deg) ' : '') + 'scale(' + (sc * zoom).toFixed(3) + ')';
+  $('gKeys').style.transform = (S.gmode === 'oben' ? 'rotateZ(' + S.turn + 'deg) rotateY(' + (S.side || 0) + 'deg) rotateX(' + tl + 'deg) ' : '') + 'scale(' + (sc * zoom).toFixed(3) + ')';
   const kneeTop = (S.gmode === 'oben') !== !!S.flip; const go = $('gOben'); go.classList.remove('hide'); go.children[0].textContent = kneeTop ? '▲ Knie' : '▲ Kopf'; go.children[1].textContent = kneeTop ? '▼ Kopf' : '▼ Knie';
 }
 function renderGriff(cur, nxt) {
@@ -2490,6 +2491,7 @@ $('stage').addEventListener('click', ev => {
       return;
     }
     case 'lib': showScreen('lib'); return;
+    case 'viewReset': S.tilt = 70; S.side = 0; S.turn = 18; saveS(); buildGKeys(); return;
     case 'recOpen': recOpen(v); return;
     case 'recClose': recClose(); return;
     case 'recToggle': if (REC.audio) { if (REC.audio.paused) { if (PL.on) stopPlay(); REC.audio.play().catch(() => {}); } else REC.audio.pause(); } return;
@@ -2556,6 +2558,7 @@ $('stage').addEventListener('input', ev => {
   else if (t.id === 'recSeek') { if (REC.audio && REC.audio.duration) REC.audio.currentTime = +t.value / 1000 * REC.audio.duration; }
   else if (t.id === 'tiltIn') { S.tilt = +t.value; saveS(); buildGKeys(); }
   else if (t.id === 'turnIn') { S.turn = +t.value; saveS(); buildGKeys(); }
+  else if (t.id === 'sideIn') { S.side = +t.value; saveS(); buildGKeys(); }
   else if (t.id === 'volIn') { S.vol = +t.value; saveS(); if (master) master.gain.value = S.vol; }
   else if (t.id === 'iText') { readForm(); impPreview(); }
   else if (t.id === 'sQ') { lastSearch = t.value.trim(); renderSearch(); }
@@ -2579,6 +2582,28 @@ fit();
 renderLib();
 requestAnimationFrame(frame);
 remoteInit();
+/* Von oben: Blickwinkel mit dem Finger einstellen (hoch/runter = steiler/flacher, links/rechts = seitlich) */
+(() => {
+  const area = $('gKeys').parentNode;
+  let st = null;
+  area.style.touchAction = 'none'; area.style.userSelect = 'none'; area.style.webkitUserSelect = 'none';
+  area.addEventListener('pointerdown', ev => {
+    if (S.gmode !== 'oben') return;
+    ev.preventDefault(); try { window.getSelection().removeAllRanges(); } catch (e) {}
+    st = { x: ev.clientX, y: ev.clientY, tilt: +S.tilt || 0, side: +S.side || 0, id: ev.pointerId };
+    try { area.setPointerCapture(ev.pointerId); } catch (e) {}
+    $('gKeys').style.transition = 'none';
+  });
+  area.addEventListener('pointermove', ev => {
+    if (!st || ev.pointerId !== st.id) return;
+    const k = 0.35 / (parseFloat(getComputedStyle($('stage')).getPropertyValue('--k')) || 1);
+    S.tilt = Math.max(0, Math.min(85, Math.round(st.tilt - (ev.clientY - st.y) * k)));
+    S.side = Math.max(-70, Math.min(70, Math.round(st.side + (ev.clientX - st.x) * k)));
+    buildGKeys();
+  });
+  const end = () => { if (!st) return; st = null; $('gKeys').style.transition = 'transform .3s ease'; saveS(); };
+  area.addEventListener('pointerup', end); area.addEventListener('pointercancel', end);
+})();
 window.__gb = { openPiece, get P() { return P; }, PL, S, IMP: () => IMP, loadNotenFile, loadAudioFile, REC };
 }
 
