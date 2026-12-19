@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Cache-Control" content="no-cache">
-<script>window.GB_VERSION="19.12.2026 15:46";(function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.GB_VERSION){var u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString());}}}).catch(function(){});}catch(e){}})();</script>
+<script>window.GB_VERSION="19.12.2026 17:45";(function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.GB_VERSION){var u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString());}}}).catch(function(){});}catch(e){}})();</script>
 <title>Griffblick – Örgeli üben</title>
 <meta name="claude:search" content="Übungs-App fürs Schwyzerörgeli (B-Örgeli B/Es) im Querformat für Tablets. Stücke aus MusicXML, MIDI, MuseScore, PDF, Audiodateien oder Fotos von Noten werden in eine Örgeli-Fassung mit Griffen, Balgrichtung, Begleitstimme und Bass umgeschrieben. Üben mit Notenblatt, Knopfbild mit Buchstaben, Ich-Sicht und Ton im wählbaren Tempo. Dunkles Design, Bibliothek mit eigenen Stücken.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Noto+Music&display=swap" rel="stylesheet">
@@ -121,7 +121,7 @@ select.inp{appearance:auto}
 <button class="btnL" data-act="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Einstellungen</button>
 </header>
 <div id="libBody">
-<button class="addBig" data-act="new"><span class="plus"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span><b>Neues Stück hinzufügen</b><span>Zum Beispiel ein Foto von Noten machen</span></span></button>
+<button class="addBig" data-act="new"><span class="plus"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span><b>Neues Stück hinzufügen</b><span id="addHint">Zum Beispiel ein Foto von Noten machen</span></span></button>
 <div id="libGrid" style="display:flex;flex-direction:column;gap:14px"></div>
 </div>
 </div>
@@ -260,6 +260,9 @@ select.inp{appearance:auto}
 <button id="loopBtn" data-act="loop" class="chip" style="display:flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a3 3 0 0 1 3-3h15"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a3 3 0 0 1-3 3H3"></path></svg>Wiederholen</button>
 </footer>
 </div>
+
+<!-- Hinweis nach dem Speichern: stuecke.json für alle aktualisieren -->
+<div id="saveBar" class="hide" role="status" style="position:absolute;left:24px;right:24px;bottom:18px;z-index:45;padding:12px 16px;border-radius:16px;background:#1C222B;border:1px solid #16A34A;box-shadow:0 12px 40px #000A;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="flex:1;min-width:260px;font-size:15px;line-height:1.4"><b>Stück gespeichert.</b> Auf diesem Gerät bleibt es erhalten. Damit alle es auf jedem Gerät sehen, lade <b>stuecke.json</b> herunter und lege die Datei ins Griffblick-Repository.</div><button class="btnP" data-act="exportStuecke" style="height:44px">stuecke.json exportieren</button><button class="btnS" data-act="saveBarClose">Schliessen</button></div>
 
 <!-- Dialoge -->
 <div id="recBar" class="hide" role="region" aria-label="Aufnahme anhören" style="position:absolute;right:24px;bottom:96px;z-index:40;width:520px;padding:14px 16px;border-radius:18px;background:#1C222B;border:1px solid #2F3742;box-shadow:0 12px 40px #000A;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:12px"><button id="recPlay" data-act="recToggle" aria-label="Abspielen" style="width:60px;height:60px;border-radius:50%;border:0;background:#16A34A;color:#fff;display:flex;align-items:center;justify-content:center;flex:none"></button><div style="flex:1;min-width:0"><div class="cap">Aufnahme</div><div id="recTitle" style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><div id="recTime" style="font-size:13px;color:#9AA4B2">0:00</div></div><button class="ib" data-act="recClose" aria-label="Aufnahme schliessen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8EBEF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><input id="recSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="Stelle in der Aufnahme" style="width:100%;accent-color:#16A34A"><div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#9AA4B2"><span>Tempo</span><div class="seg" id="recRate"><button data-act="recRate" data-v="1">100 %</button><button data-act="recRate" data-v="0.75">75 %</button><button data-act="recRate" data-v="0.5">50 %</button></div><span style="flex:1"></span><button class="btnS" data-act="recBack" style="height:40px">− 5 s</button></div></div>
@@ -1204,8 +1207,20 @@ const BUILTIN = [
   { id: 'demo-entchen', builtin: true, title: 'Alle meine Entchen', composer: 'Volkslied', type: 'text', src: textToSrc(ENTCHEN, 'oergeli', 4, 4, 96).src, opts: { key: 'orig', voice2: true, bass: true, grid: 0.25, octave: 0 }, overrides: {}, note: 'Beispielstück (gemeinfrei)' }
 ];
 let pieces = lsGet('gb2.pieces') || {};
-const allPieces = () => BUILTIN.concat(Object.values(pieces).sort((a, b) => (b.updated || 0) - (a.updated || 0)));
-const findPiece = id => BUILTIN.find(p => p.id === id) || pieces[id];
+/* Feste Stücke aus stuecke.json (liegen im Repository und gelten für alle Geräte).
+   Lokal gelöschte feste Stücke werden nur auf diesem Gerät ausgeblendet (gb2.hiddenFixed). */
+let fixedPieces = {};
+let hiddenFixed = lsGet('gb2.hiddenFixed') || [];
+const isValidPiece = p => !!(p && typeof p.id === 'string' && p.src && p.title && ['griff', 'audio', 'text', 'xml', 'midi', 'photo'].includes(p.type));
+const isFixed = id => !!fixedPieces[id];
+/* eigene Stücke: lokal gespeicherte plus feste, die lokal nicht geändert oder ausgeblendet wurden */
+function ownPieces() {
+  const out = Object.assign({}, pieces);
+  Object.values(fixedPieces).forEach(p => { if (!out[p.id] && !hiddenFixed.includes(p.id)) out[p.id] = p; });
+  return out;
+}
+const allPieces = () => BUILTIN.concat(Object.values(ownPieces()).sort((a, b) => (b.updated || 0) - (a.updated || 0)));
+const findPiece = id => BUILTIN.find(p => p.id === id) || pieces[id] || (hiddenFixed.includes(id) ? undefined : fixedPieces[id]);
 const R = { db: null, uid: null };
 const coll = () => 'data/users/' + R.uid + '/lists/griffblick';
 function storePiece(p) {
@@ -1214,6 +1229,8 @@ function storePiece(p) {
 }
 function deletePiece(id) {
   delete pieces[id]; lsSet('gb2.pieces', pieces);
+  /* festes Stück: nur hier ausblenden, in stuecke.json bleibt es */
+  if (fixedPieces[id] && !hiddenFixed.includes(id)) { hiddenFixed.push(id); lsSet('gb2.hiddenFixed', hiddenFixed); }
   if (R.db) { try { R.db.doc(coll() + '/' + id).delete().catch(() => {}); } catch (e) {} }
 }
 async function remoteInit() {
@@ -1426,7 +1443,7 @@ function showScreen(s) {
   $('play').classList.toggle('hide', s !== 'play');
   if (s === 'lib') { stopPlay(); renderLib(); }
 }
-function srcLabel(p) { if (p.label) return p.label; return { xml: 'Aus einer Noten-Datei', midi: 'Aus einer Noten-Datei', audio: 'Aus einer Aufnahme', photo: 'Vom Foto gelesen', griff: 'Griffschrift vom Foto', text: p.builtin ? 'Beispiel' : 'Eingetippt' }[p.type] || 'Stück'; }
+function srcLabel(p) { if (!pieces[p.id] && fixedPieces[p.id]) return 'Fest eingebunden (stuecke.json)'; if (p.label) return p.label; return { xml: 'Aus einer Noten-Datei', midi: 'Aus einer Noten-Datei', audio: 'Aus einer Aufnahme', photo: 'Vom Foto gelesen', griff: 'Griffschrift vom Foto', text: p.builtin ? 'Beispiel' : 'Eingetippt' }[p.type] || 'Stück'; }
 const INFO = new Map();
 function pieceRow(p) {
   let info = '';
@@ -1442,10 +1459,16 @@ function pieceRow(p) {
     '<button class="playBig" data-act="open" data-v="' + esc(p.id) + '" aria-label="' + esc(p.title) + ' üben"><svg width="26" height="26" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Üben</button></div>';
 }
 function renderLib() {
-  const own = Object.values(pieces).sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  const own = Object.values(ownPieces()).sort((a, b) => (b.updated || 0) - (a.updated || 0));
   let html = '';
-  if (own.length) html += '<div class="libHead">Meine Stücke</div>' + own.map(pieceRow).join('');
-  else html += '<div class="emptyBox">Hier erscheinen deine eigenen Stücke. Tippe oben auf <b>«Neues Stück hinzufügen»</b>. Am einfachsten machst du ein Foto von deinen Noten.</div>';
+  const exportBtn = '<button class="btnS" data-act="exportStuecke" style="height:40px;font-size:15px;border-color:#16A34A;color:#86EFAC">stuecke.json exportieren</button>';
+  const hiddenN = hiddenFixed.filter(id => fixedPieces[id] && !pieces[id]).length;
+  const tools = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto">' + exportBtn +
+    (hiddenN ? '<button class="btnS" data-act="showFixed" style="height:40px;font-size:15px">' + (hiddenN === 1 ? '1 ausgeblendetes Stück' : hiddenN + ' ausgeblendete Stücke') + ' wieder zeigen</button>' : '') + '</div>';
+  if (own.length) html += '<div class="libHead" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span>Meine Stücke</span>' + tools + '</div>' + own.map(pieceRow).join('') +
+    '<div class="note">«stuecke.json exportieren» speichert alle Stücke von hier (feste und selbst hochgeladene) in einer Datei. Lege sie ins Griffblick-Repository, dann sehen alle diese Stücke auf jedem Gerät.</div>';
+  else html += '<div class="emptyBox">Hier erscheinen deine eigenen Stücke. Tippe oben auf <b>«Neues Stück hinzufügen»</b>. ' + (claudeOk() ? 'Am einfachsten machst du ein Foto von deinen Noten.' : 'Am einfachsten geht das mit einer MP3-Aufnahme, einer MusicXML- oder MIDI-Datei oder einer Stück-Datei (.json).') + '</div>' +
+    (hiddenN ? '<div style="display:flex">' + tools + '</div>' : '');
   html += '<div class="libHead">' + (own.length ? 'Beispiele zum Ausprobieren' : 'Zum Ausprobieren') + '</div>' + BUILTIN.map(pieceRow).join('');
   $('libGrid').innerHTML = html;
 }
@@ -2230,6 +2253,7 @@ function impSave() {
   }
   storePiece(p); closeDlgs(); openPiece(p.id);
   toast('Gespeichert. Tippe eine Note an, um einen Griff zu ändern.');
+  if (I.type !== 'edit') showSaveBar();
 }
 
 /* ---------- Dateien erkennen: Noten, MuseScore, PDF, Bilder, Audio ---------- */
@@ -2274,7 +2298,41 @@ async function importPieces(files) {
   }
   closeDlgs(); showScreen('lib'); renderLib();
   toast(n ? (n === 1 ? '1 Stück übernommen.' : n + ' Stücke übernommen.') + ' Du findest sie unter «Meine Stücke».' : 'In dieser Datei habe ich keine Stücke gefunden.');
+  if (n) showSaveBar();
 }
+
+/* ---------- Feste Stücke aus stuecke.json laden und exportieren ---------- */
+async function loadFixedPieces() {
+  try {
+    const r = await fetch('./stuecke.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const o = await r.json();
+    const list = Array.isArray(o) ? o : (o && Array.isArray(o.pieces) ? o.pieces : []);
+    const next = {};
+    list.forEach(p => { if (isValidPiece(p)) { const q = JSON.parse(JSON.stringify(p)); delete q.rec; next[q.id] = q; } });
+    fixedPieces = next;
+    if (scr === 'lib') renderLib();
+    else if (P && P.stored && !findPiece(P.stored.id)) showScreen('lib');
+  } catch (e) { /* keine stuecke.json oder offline: nur lokale Stücke */ }
+}
+function exportList() {
+  const map = {};
+  Object.values(fixedPieces).forEach(p => { map[p.id] = p; });
+  /* lokale Änderungen an festen Stücken und selbst hochgeladene Stücke übernehmen */
+  Object.values(pieces).forEach(p => { if (p && !p.builtin) map[p.id] = p; });
+  return Object.values(map).map(p => { const q = JSON.parse(JSON.stringify(p)); delete q.rec; delete q.builtin; return q; });
+}
+function exportStuecke() {
+  const list = exportList();
+  const blob = new Blob([JSON.stringify({ pieces: list }, null, 1)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = 'stuecke.json'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  hideSaveBar();
+  toast(list.length === 1 ? 'stuecke.json mit 1 Stück heruntergeladen. Lege die Datei ins Griffblick-Repository.' : 'stuecke.json mit ' + list.length + ' Stücken heruntergeladen. Lege die Datei ins Griffblick-Repository.', 5000);
+}
+function showSaveBar() { const b = $('saveBar'); if (b) b.classList.remove('hide'); }
+function hideSaveBar() { const b = $('saveBar'); if (b) b.classList.add('hide'); }
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
 async function loadPdfJs() {
   if (!window.pdfjsWorker) await loadScript(PDFJS + 'pdf.worker.min.js');
@@ -2514,7 +2572,10 @@ $('stage').addEventListener('click', ev => {
       else { b.dataset.sure = '1'; b.textContent = 'Wirklich löschen? Nochmals tippen'; b.style.borderColor = '#F87171'; b.style.color = '#F87171'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Löschen'; b.style.borderColor = ''; b.style.color = ''; } }, 4000); }
       return;
     }
-    case 'lib': showScreen('lib'); return;
+    case 'lib': hideSaveBar(); showScreen('lib'); return;
+    case 'exportStuecke': exportStuecke(); return;
+    case 'saveBarClose': hideSaveBar(); return;
+    case 'showFixed': hiddenFixed = []; lsSet('gb2.hiddenFixed', hiddenFixed); renderLib(); toast('Die festen Stücke aus stuecke.json sind wieder da.'); return;
     case 'viewReset': S.tilt = 70; S.side = 0; S.turn = 18; saveS(); buildGKeys(); return;
     case 'recOpen': recOpen(v); return;
     case 'recClose': recClose(); return;
@@ -2593,6 +2654,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') jump(PL.idx + 1, true);
   else if (e.key === 'ArrowLeft') jump(PL.idx - 1, true);
 });
+const claudeOk = () => !!window.claude;
 let claudeReads = !!(window.claude && window.claude.use);
 const NO_CLAUDE_MSG = 'Fotos und PDFs liest Claude. In dieser Version ohne Claude-Anmeldung geht das nicht. Öffne die App über den Claude-Link und melde dich an, oder lade die Noten als MusicXML-, MIDI- oder MuseScore-Datei. Viele Notenprogramme können das exportieren.';
 const photoOff = () => { claudeReads = false; $('tilePhoto').classList.add('off'); if ($('fPhoto')) $('fPhoto').disabled = true; $('fCam').disabled = true; $('photoHint').textContent = 'Geht nur, wenn du mit einem Claude-Konto angemeldet bist.'; };
@@ -2603,9 +2665,15 @@ else { try { claude.use('sample').then(sm => { if (!sm) photoOff(); }).catch(pho
 function fit() { const sc = Math.min(window.innerWidth / 1194, window.innerHeight / 834); $('stage').style.transform = 'scale(' + sc + ')'; }
 window.addEventListener('resize', fit);
 fit();
+if (!window.claude) {
+  $('addHint').textContent = 'Zum Beispiel eine MP3-Aufnahme oder eine MusicXML-, MIDI- oder Stück-Datei (.json)';
+  const nt = $('fNoten') && $('fNoten').parentNode.querySelector('span');
+  if (nt) nt.textContent = 'Eine Notendatei (MusicXML, MIDI, MuseScore) oder eine Stück-Datei (.json), die schon auf dem Tablet ist.';
+}
 renderLib();
 requestAnimationFrame(frame);
 remoteInit();
+loadFixedPieces();
 /* Von oben: Blickwinkel mit dem Finger einstellen (hoch/runter = steiler/flacher, links/rechts = seitlich) */
 (() => {
   const area = $('gKeys').parentNode;
