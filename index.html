@@ -213,7 +213,7 @@ select.inp{appearance:auto}
 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
 <div class="seg" id="gMode"><button data-act="gm" data-v="flach">Ich-Sicht flach</button><button data-act="gm" data-v="oben">Von oben</button><button data-act="gm" data-v="lehrer">Lehrer-Sicht</button></div>
 </div>
-<div id="gTilt" style="display:flex;gap:16px;align-items:center;font-size:12px;color:#9AA4B2"><label style="display:flex;gap:8px;align-items:center">Neigung<input id="tiltIn" type="range" min="0" max="80" step="1" style="width:120px;accent-color:#E8EBEF"></label><label style="display:flex;gap:8px;align-items:center">Drehung<input id="turnIn" type="range" min="-60" max="60" step="1" style="width:120px;accent-color:#E8EBEF"></label></div>
+<div id="gTilt" style="display:flex;gap:16px;align-items:center;font-size:12px;color:#9AA4B2"><label style="display:flex;gap:8px;align-items:center">Neigung<input id="tiltIn" type="range" min="0" max="85" step="1" style="width:120px;accent-color:#E8EBEF"></label><label style="display:flex;gap:8px;align-items:center">Drehung<input id="turnIn" type="range" min="-60" max="60" step="1" style="width:120px;accent-color:#E8EBEF"></label></div>
 <div id="gBalg" style="height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',Inter,sans-serif;font-size:20px;font-weight:700;letter-spacing:.04em"></div>
 <div style="flex:1;min-height:0;position:relative;perspective:700px;display:flex;justify-content:center;align-items:center;overflow:hidden">
 <div id="gOben" class="hide" style="position:absolute;left:6px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;font-weight:700;color:#9AA4B2;pointer-events:none;z-index:2"><span>▲ Kopf</span><span>▼ Knie</span></div>
@@ -1841,7 +1841,14 @@ const gEls = {}, bEls = {};
 function buildGKeys() {
   const box = $('gKeys');
   if (!box.childElementCount) {
-    BUTTONS.forEach(k => { const d = document.createElement('div'); box.appendChild(d); gEls[k.r + '.' + k.b] = d; });
+    BUTTONS.forEach(k => {
+      const d = document.createElement('div');
+      /* Knopf mit Seitenwand (Schichten nach hinten), damit man von oben die Kante sieht */
+      let h = '';
+      for (let j = 10; j >= 1; j--) h += '<div class="gs" style="position:absolute;inset:0;border-radius:50%;transform:translateZ(' + (-j * 1.2).toFixed(1) + 'px)"></div>';
+      d.innerHTML = h + '<div class="gf" style="position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center"><span></span></div>';
+      box.appendChild(d); gEls[k.r + '.' + k.b] = d;
+    });
     const ov = document.createElement('div'); ov.id = 'gOv'; box.appendChild(ov);
     const bb = $('gBass');
     BASS_ROOTS.forEach(pc => ['G', 'A'].forEach(kind => { const d = document.createElement('div'); bb.appendChild(d); bEls[kind + pc] = d; }));
@@ -1851,7 +1858,7 @@ function buildGKeys() {
   $('tiltIn').value = S.tilt; $('turnIn').value = S.turn;
   const ph = $('gKeys').parentNode.clientHeight || 430, sc = Math.min(1, (ph - 24) / 532);
   /* Von oben: Blick vom Kopf hinunter. Kopf-Ende unten und nah, Knie-Ende oben und weiter weg. */
-  const tl = Math.max(0, Math.min(80, +S.tilt || 0)), zoom = S.gmode === 'oben' ? Math.min(1.32, 0.86 / (0.55 + 0.45 * Math.cos(tl * Math.PI / 180))) : 1;
+  const tl = Math.max(0, Math.min(85, +S.tilt || 0)), zoom = S.gmode === 'oben' ? Math.min(1.32, 0.86 / (0.55 + 0.45 * Math.cos(tl * Math.PI / 180))) : 1;
   $('gKeys').style.transform = (S.gmode === 'oben' ? 'rotateZ(' + S.turn + 'deg) rotateX(' + tl + 'deg) ' : '') + 'scale(' + (sc * zoom).toFixed(3) + ')';
   const kneeTop = (S.gmode === 'oben') !== !!S.flip; const go = $('gOben'); go.classList.remove('hide'); go.children[0].textContent = kneeTop ? '▲ Knie' : '▲ Kopf'; go.children[1].textContent = kneeTop ? '▼ Kopf' : '▼ Knie';
 }
@@ -1870,17 +1877,22 @@ function renderGriff(cur, nxt) {
     const i = headTop ? k.b - 1 : n - k.b;
     const x = colXg(k.r), y = (k.r === 2 ? 4 : 27) + i * 46, id = k.r + '.' + k.b;
     const el = gEls[id];
-    /* von oben: Buchstaben wie aufgedruckt, also kopfüber gesehen */
-    if (S.gmode === 'oben') el.innerHTML = '<span style="display:inline-block;transform:rotate(180deg)">' + gsLetter(k.r, k.b) + '</span>'; else el.textContent = gsLetter(k.r, k.b);
-    let st = 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;transition:background .15s ease,box-shadow .15s ease,transform .15s ease;';
-    if (curSet[id] !== undefined) {
-      st += 'background:' + hl + ';border:2px solid ' + hl + ';color:#FFFFFF;transform:scale(1.12);box-shadow:0 0 0 6px ' + hl + '40,0 0 26px ' + hl + 'AA;';
+    /* von oben: Buchstaben wie aufgedruckt, also kopfüber gesehen; Knöpfe mit Seitenwand */
+    const top = S.gmode === 'oben', on = curSet[id] !== undefined;
+    const face = el.lastChild, sp = face.firstChild, L = gsLetter(k.r, k.b);
+    if (sp.textContent !== L) sp.textContent = L;
+    sp.style.cssText = 'display:inline-block;' + (top ? 'transform:rotate(180deg)' : '');
+    el.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:44px;height:44px;transform-style:preserve-3d;transition:transform .15s ease;' + (on ? 'transform:' + (top ? 'translateZ(3px) ' : '') + 'scale(1.12);' : '');
+    let st = 'position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;transition:background .15s ease,box-shadow .15s ease;';
+    if (on) {
+      st += 'background:' + hl + ';border:2px solid ' + hl + ';color:#FFFFFF;box-shadow:0 0 0 6px ' + hl + '40,0 0 26px ' + hl + 'AA;';
       ov.push(div('left:' + (x + 30) + 'px;top:' + (y - 10) + 'px;width:24px;height:24px;border-radius:50%;background:#0F1216;border:2px solid ' + hl + ';color:#FFFFFF;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;', curSet[id] != null ? String(curSet[id]) : ''));
     } else {
-      st += 'background:' + (k.r === 2 ? '#F4EEE2' : '#E6DECF') + ';border:2px solid #CFC3AC;color:#3B2F20;box-shadow:0 3px 0 #85785F;';
+      st += 'background:' + (k.r === 2 ? '#F4EEE2' : '#E6DECF') + ';border:2px solid #CFC3AC;color:#3B2F20;' + (top ? '' : 'box-shadow:0 3px 0 #85785F;');
       if (nxtSet[id]) ov.unshift(div('left:' + (x - 6) + 'px;top:' + (y - 6) + 'px;width:56px;height:56px;border-radius:50%;border:2.5px dashed ' + hl + ';pointer-events:none;'));
     }
-    el.style.cssText = st;
+    face.style.cssText = st;
+    for (let j = 0; j < 10; j++) { const sd = el.children[j]; sd.style.display = top ? '' : 'none'; sd.style.background = on ? hl : (j === 0 ? '#6F6552' : '#A3977F'); sd.style.filter = on ? 'brightness(' + (j === 0 ? 0.45 : 0.7) + ')' : ''; }
   });
   ['R1', 'R2', 'R3'].forEach((t, i) => ov.push(div('left:' + colXg(i + 1) + 'px;top:-22px;width:44px;text-align:center;font-size:11px;font-weight:700;color:#9AA4B2;', t)));
   $('gOv').innerHTML = ov.join('');
