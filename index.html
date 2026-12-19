@@ -213,9 +213,10 @@ select.inp{appearance:auto}
 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
 <div class="seg" id="gMode"><button data-act="gm" data-v="flach">Ich-Sicht flach</button><button data-act="gm" data-v="oben">Von oben</button><button data-act="gm" data-v="lehrer">Lehrer-Sicht</button></div>
 </div>
-<div id="gTilt" style="display:flex;gap:16px;align-items:center;font-size:12px;color:#9AA4B2"><label style="display:flex;gap:8px;align-items:center">Neigung<input id="tiltIn" type="range" min="0" max="70" step="1" style="width:120px;accent-color:#E8EBEF"></label><label style="display:flex;gap:8px;align-items:center">Drehung<input id="turnIn" type="range" min="-40" max="40" step="1" style="width:120px;accent-color:#E8EBEF"></label></div>
+<div id="gTilt" style="display:flex;gap:16px;align-items:center;font-size:12px;color:#9AA4B2"><label style="display:flex;gap:8px;align-items:center">Neigung<input id="tiltIn" type="range" min="0" max="80" step="1" style="width:120px;accent-color:#E8EBEF"></label><label style="display:flex;gap:8px;align-items:center">Drehung<input id="turnIn" type="range" min="-60" max="60" step="1" style="width:120px;accent-color:#E8EBEF"></label></div>
 <div id="gBalg" style="height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',Inter,sans-serif;font-size:20px;font-weight:700;letter-spacing:.04em"></div>
-<div style="flex:1;min-height:0;position:relative;perspective:900px;display:flex;justify-content:center;align-items:center;overflow:hidden">
+<div style="flex:1;min-height:0;position:relative;perspective:700px;display:flex;justify-content:center;align-items:center;overflow:hidden">
+<div id="gOben" class="hide" style="position:absolute;left:6px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;font-weight:700;color:#9AA4B2;pointer-events:none;z-index:2"><span>▲ Kopf</span><span>▼ Knie</span></div>
 <div id="gKeys" style="position:relative;width:300px;height:520px;transform-style:preserve-3d;transition:transform .3s ease"></div>
 </div>
 </section>
@@ -1681,7 +1682,10 @@ function buildGKeys() {
   $('gTilt').classList.toggle('hide', S.gmode !== 'oben');
   $('tiltIn').value = S.tilt; $('turnIn').value = S.turn;
   const ph = $('gKeys').parentNode.clientHeight || 430, sc = Math.min(1, (ph - 24) / 532);
-  $('gKeys').style.transform = (S.gmode === 'oben' ? 'rotateZ(' + S.turn + 'deg) rotateX(' + S.tilt + 'deg) ' : '') + 'scale(' + (sc * (S.gmode === 'oben' ? 0.94 : 1)).toFixed(3) + ')';
+  /* Von oben: Blick vom Kopf hinunter. Kopf-Ende (Knopf 1) oben und nah, Knie-Ende unten und weiter weg. */
+  const tl = Math.max(0, Math.min(80, +S.tilt || 0)), zoom = S.gmode === 'oben' ? Math.min(1.32, 0.86 / (0.55 + 0.45 * Math.cos(tl * Math.PI / 180))) : 1;
+  $('gKeys').style.transform = (S.gmode === 'oben' ? 'rotateZ(' + S.turn + 'deg) rotateX(' + (-tl) + 'deg) ' : '') + 'scale(' + (sc * zoom).toFixed(3) + ')';
+  $('gOben').classList.toggle('hide', S.gmode !== 'oben');
 }
 function renderGriff(cur, nxt) {
   const hl = S.color;
@@ -1693,7 +1697,7 @@ function renderGriff(cur, nxt) {
   const ov = [];
   BUTTONS.forEach(k => {
     const n = k.r === 2 ? 11 : 10;
-    const i = S.flip ? k.b - 1 : n - k.b;
+    const i = (S.flip !== (S.gmode === 'oben')) ? k.b - 1 : n - k.b;
     const x = colXg(k.r), y = (k.r === 2 ? 4 : 27) + i * 46, id = k.r + '.' + k.b;
     const el = gEls[id];
     el.textContent = gsLetter(k.r, k.b);
