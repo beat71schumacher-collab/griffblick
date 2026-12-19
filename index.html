@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Cache-Control" content="no-cache">
-<script>window.GB_VERSION="19.12.2026 17:45";(function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.GB_VERSION){var u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString());}}}).catch(function(){});}catch(e){}})();</script>
+<script>window.GB_VERSION="19.12.2026 19:33";(function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.GB_VERSION){var u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString());}}}).catch(function(){});}catch(e){}})();</script>
 <title>Griffblick – Örgeli üben</title>
 <meta name="claude:search" content="Übungs-App fürs Schwyzerörgeli (B-Örgeli B/Es) im Querformat für Tablets. Stücke aus MusicXML, MIDI, MuseScore, PDF, Audiodateien oder Fotos von Noten werden in eine Örgeli-Fassung mit Griffen, Balgrichtung, Begleitstimme und Bass umgeschrieben. Üben mit Notenblatt, Knopfbild mit Buchstaben, Ich-Sicht und Ton im wählbaren Tempo. Dunkles Design, Bibliothek mit eigenen Stücken.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Noto+Music&display=swap" rel="stylesheet">
@@ -38,6 +38,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .lbl{font-size:12px;color:#9AA4B2}
 .cap{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#9AA4B2}
 .sep{width:1px;height:28px;background:#232A33;flex:none}
+#tbar .lbl,#tbar label,#tbar .seg button{white-space:nowrap}
+#tbar .seg button{padding:0 10px}
 .pill{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:14px;font-size:12px;font-weight:700;background:#2A313B}
 #toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);max-width:680px;padding:10px 16px;border-radius:12px;background:#E8EBEF;color:#0F1216;font-size:14px;font-weight:600;line-height:1.35;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:50}
 #toast.on{opacity:1}
@@ -140,25 +142,25 @@ select.inp{appearance:auto}
 <button class="ib" data-act="full" aria-label="Vollbild"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8EBEF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </header>
 
-<div style="height:52px;flex:none;display:flex;align-items:center;gap:18px;padding:0 24px;border-bottom:1px solid #1C222B">
+<div id="tbar" style="height:52px;flex:none;display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid #1C222B">
 <div style="display:flex;align-items:center;gap:8px">
-<span class="lbl" style="margin-right:2px">Hervorhebung</span>
+<span class="lbl" style="margin-right:2px">Farbe</span>
 <span id="swatches" style="display:flex;align-items:center;gap:8px"></span>
 <input id="colorIn" type="color" value="#16A34A" aria-label="Eigene Farbe wählen" style="width:38px;height:30px;padding:2px;border:1px solid #2F3742;border-radius:8px;background:#1A2028;cursor:pointer">
 </div>
 <div class="sep"></div>
 <div style="display:flex;align-items:center;gap:8px">
-<span class="lbl">Fetter Strich bedeutet</span>
+<span class="lbl">Fetter Strich</span>
 <div class="seg"><button id="bStoss" data-act="boldStoss">Stossen</button><button id="bZug" data-act="boldZug">Ziehen</button></div>
 </div>
 <div class="sep"></div>
-<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#C9D0DA;cursor:pointer"><input id="prevIn" type="checkbox" checked style="width:18px;height:18px;margin:0;accent-color:#16A34A">Nächsten Griff anzeigen</label>
+<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#C9D0DA;cursor:pointer"><input id="prevIn" type="checkbox" checked style="width:18px;height:18px;margin:0;accent-color:#16A34A">Nächster Griff</label>
 <div class="sep"></div>
 <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#C9D0DA;cursor:pointer"><input id="bassIn" type="checkbox" checked style="width:18px;height:18px;margin:0;accent-color:#16A34A">Bass</label>
-<div style="flex:1"></div>
-<div style="display:flex;align-items:center;gap:14px;font-size:12px;color:#C9D0DA">
-<span style="display:flex;align-items:center;gap:6px"><span style="width:26px;height:5px;border-radius:1px;background:#E8EBEF"></span><span id="legBold">Stossen</span></span>
-<span style="display:flex;align-items:center;gap:6px"><span style="width:26px;height:2px;background:#E8EBEF"></span><span id="legThin">Ziehen</span></span>
+<div class="sep"></div>
+<div style="display:flex;align-items:center;gap:8px">
+<span class="lbl">Stimmen</span>
+<div class="seg" id="voiceSeg"></div>
 </div>
 </div>
 
@@ -522,7 +524,7 @@ function arrange(src, opts, overrides) {
   const deg = pc => scale.indexOf(((pc % 12) + 12) % 12);
 
   /* Eine Lage durchrechnen: Töne anpassen, Begleitstimme, Griffe */
-  function build(o) {
+  function build(o, v2) {
     const oct = 12 * o;
     let moved = 0;
     const notes = mel.map(n => {
@@ -537,7 +539,7 @@ function arrange(src, opts, overrides) {
         moved++;
       }
       const pitches = [q];
-      if (opts.voice2 && n.e - n.t >= 0.5 - 1e-6 && deg(q) >= 0) {
+      if (v2 && n.e - n.t >= 0.5 - 1e-6 && deg(q) >= 0) {
         const chd = chordAt(n.t), ctones = [0, 4, 7].map(x => (chd + x) % 12);
         const below = steps => { let p = q, d = deg(q); for (let s = 0; s < steps; s++) { d = (d + 6) % 7; const want = scale[d]; p -= 1; while (((p % 12) + 12) % 12 !== want) p--; } return p; };
         const third = below(2), sixth = below(5);
@@ -561,8 +563,10 @@ function arrange(src, opts, overrides) {
     return { events, moved, unpl, score };
   }
   const tries = opts.octave ? [best.o + opts.octave] : [best.o - 1, best.o, best.o + 1].filter(o => outOf(o) <= outOf(best.o));
-  let res = null;
-  tries.forEach(o => { const r = build(o); if (!res || r.score < res.score - 1e-9) res = r; });
+  /* Die Lage wird immer mit Begleitstimme gewählt, damit die Melodie ein- und zweistimmig gleich hoch liegt */
+  let res = null, resO = 0;
+  tries.forEach(o => { const r = build(o, true); if (!res || r.score < res.score - 1e-9) { res = r; resO = o; } });
+  if (!opts.voice2) res = build(resO, false);
   const events = res.events;
   if (res.moved) warn.push(res.moved + (res.moved === 1 ? ' Ton passte' : ' Töne passten') + ' nicht aufs Örgeli und wurde' + (res.moved === 1 ? '' : 'n') + ' angepasst.');
   if (res.unpl) warn.push(res.unpl + ' Stellen ohne Griff.');
@@ -607,13 +611,14 @@ function buildBass(segs, barLen, den) {
 }
 
 /* Stück direkt in Griffschrift (Knöpfe sind schon bestimmt, z. B. vom Foto einer Griffschrift) */
-function arrangeGriff(src) {
+function arrangeGriff(src, voices) {
   const barLen = barLenOf(src);
   const events = src.grips.map(gr => {
     const btns = gr.btns.map(b => ({ r: b.r, k: b.k, p: BTN[b.r + '.' + b.k] ? (gr.dir === 'S' ? BTN[b.r + '.' + b.k].stoss : BTN[b.r + '.' + b.k].zug) : 60 }))
       .sort((a, b) => gsStufe(b.r, b.k) - gsStufe(a.r, a.k));
     return { t: gr.t, d: gr.d, pitches: btns.map(b => b.p), dir: gr.dir, btns, alts: [] };
   }).filter(e => e.btns.length);
+  if (voices === 'mel' || voices === 'zwei') griffVoices(events, voices, src.bassNums || []);
   fingering(events, barLen);
   const last = events.length ? events[events.length - 1] : { t: 0, d: barLen };
   const total = Math.max(1, Math.ceil((last.t + last.d) / barLen - 1e-6)) * barLen;
@@ -622,6 +627,45 @@ function arrangeGriff(src) {
     return pc == null ? null : { t: b.t, d: b.d || 1, kind: b.kind === 'A' ? 'A' : 'G', root: pc, chord: pc, num: b.num };
   }).filter(Boolean);
   return { events, bass, barLen, total, nBars: Math.round(total / barLen), num: src.num, den: src.den, warn: [], key: { name: 'Griffschrift', tonic: 10, mode: 'dur', K: 10 } };
+}
+
+/* Stimmen in Griffschrift-Stücken: 'mel' nur die Melodie (oberster Ton), 'zwei' Terz oder Sexte darunter dazu.
+   Die Melodie bleibt auf ihrem Knopf und im gleichen Balg; die zweite Stimme kommt nur dazu, wenn sie im gleichen Balg greifbar ist. */
+function griffVoices(events, mode, bassNums) {
+  const sortB = e => { e.btns.sort((a, b) => gsStufe(b.r, b.k) - gsStufe(a.r, a.k)); e.pitches = e.btns.map(b => b.p); };
+  if (mode === 'mel') {
+    events.forEach(e => {
+      if (e.btns.length < 2) return;
+      const top = e.btns.slice().sort((a, b) => b.p - a.p || gsStufe(b.r, b.k) - gsStufe(a.r, a.k))[0];
+      e.btns = [top]; sortB(e);
+    });
+    return;
+  }
+  const hist = new Array(12).fill(0);
+  events.forEach(e => e.btns.forEach(b => { hist[((b.p % 12) + 12) % 12] += e.d; }));
+  const k0 = detectKey(hist);
+  const K = k0.mode === 'dur' ? k0.tonic : (k0.tonic + 3) % 12;
+  const scale = [0, 2, 4, 5, 7, 9, 11].map(x => (x + K) % 12);
+  const deg = pc => scale.indexOf(((pc % 12) + 12) % 12);
+  const gb = bassNums.filter(b => b.kind !== 'A').slice().sort((a, b) => a.t - b.t);
+  const rootAt = t => { let r = K; for (const b of gb) { if (b.t > t + 1e-6) break; const pc = BASS_ROOTS[9 - b.num]; if (pc != null) r = pc; } return r; };
+  events.forEach(e => {
+    if (e.btns.length !== 1 || e.d < 0.5 - 1e-6) return;
+    const m = e.btns[0], q = m.p;
+    if (deg(q) < 0) return;
+    const below = steps => { let p = q, d = deg(q); for (let s = 0; s < steps; s++) { d = (d + 6) % 7; const want = scale[d]; p -= 1; while (((p % 12) + 12) % 12 !== want) p--; } return p; };
+    const chd = rootAt(e.t), ct = [0, 4, 7].map(x => (chd + x) % 12);
+    const opt = [below(2), below(5)].sort((a, b) => (ct.includes(((b % 12) + 12) % 12) ? 1 : 0) - (ct.includes(((a % 12) + 12) % 12) ? 1 : 0));
+    const dir = e.dir === 'S' ? 's' : 'z';
+    for (const lo of opt) {
+      if (lo < 50 || !AVAIL.has(lo)) continue;
+      const st = candidates([q, lo]).filter(c => c.d === dir && c.btns.some(k => k.r === m.r && k.b === m.k)).sort((a, b) => a.own - b.own)[0];
+      if (!st) continue;
+      const o = st.btns.find(k => !(k.r === m.r && k.b === m.k));
+      e.btns.push({ r: o.r, k: o.b, p: dir === 's' ? o.stoss : o.zug }); sortB(e);
+      break;
+    }
+  });
 }
 
 /* ---------- Notenschrift (Örgeli-Noten: wie C-Örgeli = klingend + 2) ---------- */
@@ -1367,9 +1411,27 @@ function playNotes(when, pitches, secs, bass) {
 
 /* ---------- Stück aufbauen ---------- */
 let P = null; /* aktuelles Stück: { stored, arr, lay, total } */
+/* Stimmen je Stück: 'blatt' wie im Blatt (nur Griffschrift), 'mel' einstimmig, 'zwei' zweistimmig */
+const isGriffSt = st => st.type === 'griff' || (st.src && st.src.kind === 'griff');
+function voicesOf(st) {
+  let v = st.voices || (S.voices && S.voices[st.id]);
+  if (v === 'blatt' && !isGriffSt(st)) v = null;
+  if (v) return v;
+  return isGriffSt(st) ? 'blatt' : (st.opts && st.opts.voice2 === false ? 'mel' : 'zwei');
+}
+function setVoices(v) {
+  if (!P) return;
+  const st = P.stored;
+  if (voicesOf(st) === v) return;
+  if (st.builtin || !pieces[st.id]) { S.voices = Object.assign({}, S.voices || {}); S.voices[st.id] = v; saveS(); }
+  else { st.voices = v; storePiece(st); }
+  openPiece(st.id, true);
+  toast(v === 'mel' ? 'Einstimmig: nur die Melodie.' : v === 'zwei' ? 'Zweistimmig: Terzen und Sexten unter der Melodie, wo sie im gleichen Balg gehen.' : 'Wie im Blatt geschrieben.');
+}
 function buildArr(st) {
-  if (st.type === 'griff') return arrangeGriff(st.src);
-  return arrange(st.src, st.opts, st.overrides);
+  const v = voicesOf(st);
+  if (st.type === 'griff') return arrangeGriff(st.src, v);
+  return arrange(st.src, Object.assign({}, st.opts, { voice2: v === 'zwei' }), st.overrides);
 }
 function maxBarsFor(barLen) { return barLen <= 2 ? 6 : barLen <= 3 ? 5 : 4; }
 function layoutScore(arr) {
@@ -1461,12 +1523,14 @@ function pieceRow(p) {
 function renderLib() {
   const own = Object.values(ownPieces()).sort((a, b) => (b.updated || 0) - (a.updated || 0));
   let html = '';
-  const exportBtn = '<button class="btnS" data-act="exportStuecke" style="height:40px;font-size:15px;border-color:#16A34A;color:#86EFAC">stuecke.json exportieren</button>';
+  /* Export nur in der GitHub-Version: in Claude darf die Seite keine Dateien herunterladen */
+  const canExport = !window.claude;
+  const exportBtn = canExport ? '<button class="btnS" data-act="exportStuecke" style="height:40px;font-size:15px;border-color:#16A34A;color:#86EFAC">stuecke.json exportieren</button>' : '';
   const hiddenN = hiddenFixed.filter(id => fixedPieces[id] && !pieces[id]).length;
   const tools = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto">' + exportBtn +
     (hiddenN ? '<button class="btnS" data-act="showFixed" style="height:40px;font-size:15px">' + (hiddenN === 1 ? '1 ausgeblendetes Stück' : hiddenN + ' ausgeblendete Stücke') + ' wieder zeigen</button>' : '') + '</div>';
-  if (own.length) html += '<div class="libHead" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span>Meine Stücke</span>' + tools + '</div>' + own.map(pieceRow).join('') +
-    '<div class="note">«stuecke.json exportieren» speichert alle Stücke von hier (feste und selbst hochgeladene) in einer Datei. Lege sie ins Griffblick-Repository, dann sehen alle diese Stücke auf jedem Gerät.</div>';
+  if (own.length) html += '<div class="libHead" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span>Meine Stücke</span>' + tools + '</div>' + own.map(pieceRow).join('') + (canExport ?
+    '<div class="note">«stuecke.json exportieren» speichert alle Stücke von hier (feste und selbst hochgeladene) in einer Datei. Lege sie ins Griffblick-Repository, dann sehen alle diese Stücke auf jedem Gerät.</div>' : '');
   else html += '<div class="emptyBox">Hier erscheinen deine eigenen Stücke. Tippe oben auf <b>«Neues Stück hinzufügen»</b>. ' + (claudeOk() ? 'Am einfachsten machst du ein Foto von deinen Noten.' : 'Am einfachsten geht das mit einer MP3-Aufnahme, einer MusicXML- oder MIDI-Datei oder einer Stück-Datei (.json).') + '</div>' +
     (hiddenN ? '<div style="display:flex">' + tools + '</div>' : '');
   html += '<div class="libHead">' + (own.length ? 'Beispiele zum Ausprobieren' : 'Zum Ausprobieren') + '</div>' + BUILTIN.map(pieceRow).join('');
@@ -1577,11 +1641,13 @@ function renderToolbar() {
   $('colorIn').value = S.color;
   const sb = S.boldIs === 'stoss';
   $('bStoss').classList.toggle('on', sb); $('bZug').classList.toggle('on', !sb);
-  $('legBold').textContent = sb ? 'Stossen' : 'Ziehen';
-  $('legThin').textContent = sb ? 'Ziehen' : 'Stossen';
   $('legLong').textContent = sb ? 'fett = stossen, dünn = ziehen' : 'fett = ziehen, dünn = stossen';
   $('prevIn').checked = S.preview;
   $('bassIn').checked = S.bassOn;
+  if (P) {
+    const v = voicesOf(P.stored), list = (isGriffSt(P.stored) ? [['blatt', 'Wie im Blatt']] : []).concat([['mel', 'Einstimmig'], ['zwei', 'Zweistimmig']]);
+    $('voiceSeg').innerHTML = list.map(([k, l]) => '<button data-act="voices" data-v="' + k + '" class="' + (k === v ? 'on' : '') + '">' + l + '</button>').join('');
+  }
 }
 function renderTransport() {
   if (!P) return;
@@ -2246,7 +2312,7 @@ function impSave() {
   if (I.type === 'edit') {
     const old = findPiece(I.editId);
     p = old.builtin ? { id: uid(), created: Date.now(), type: old.type, src: JSON.parse(JSON.stringify(old.src)) } : old;
-    p.title = I.title || old.title; p.link = link; p.opts = Object.assign({}, I.opts); p.overrides = {};
+    p.title = I.title || old.title; p.link = link; p.opts = Object.assign({}, I.opts); p.overrides = {}; delete p.voices;
   } else {
     const src = JSON.parse(JSON.stringify(I.src));
     p = { id: uid(), created: Date.now(), title: I.title || 'Neues Stück', link, type: isGriff ? 'griff' : I.type === 'photo' ? 'photo' : I.type, src, opts: Object.assign({}, I.opts), overrides: {} };
@@ -2600,7 +2666,7 @@ $('stage').addEventListener('click', ev => {
     case 'rearr': {
       const st = P.stored;
       if (st.type === 'griff') { toast('Griffschrift-Stücke übernehmen die Griffe vom Blatt.'); return; }
-      IMP = newImp('edit'); IMP.editId = st.id; IMP.title = st.title + (st.builtin ? ' (eigene Fassung)' : ''); IMP.link = st.link || ''; IMP.src = JSON.parse(JSON.stringify(st.src)); IMP.opts = Object.assign({}, st.opts);
+      IMP = newImp('edit'); IMP.editId = st.id; IMP.title = st.title + (st.builtin ? ' (eigene Fassung)' : ''); IMP.link = st.link || ''; IMP.src = JSON.parse(JSON.stringify(st.src)); IMP.opts = Object.assign({}, st.opts, { voice2: voicesOf(st) === 'zwei' });
       stopPlay(); openImp(); return;
     }
     case 'vGriff': S.view = 'griff'; saveS(); renderPlay(); return;
@@ -2613,6 +2679,7 @@ $('stage').addEventListener('click', ev => {
     case 'bar': { const i = P.arr.events.findIndex(e => e.t >= +v * P.arr.barLen - 1e-6); if (i >= 0) jump(i, true); return; }
     case 'grip': openGrip(+v); return;
     case 'pickGrip': pickGrip(v); return;
+    case 'voices': setVoices(v); return;
     case 'color': S.color = v; break;
     case 'boldStoss': S.boldIs = 'stoss'; break;
     case 'boldZug': S.boldIs = 'zug'; break;
