@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Cache-Control" content="no-cache">
-<script>window.GB_VERSION="19.12.2026 15:42";(function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.GB_VERSION){var u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString());}}}).catch(function(){});}catch(e){}})();</script>
+<script>window.GB_VERSION="19.12.2026 15:46";(function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.GB_VERSION){var u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString());}}}).catch(function(){});}catch(e){}})();</script>
 <title>Griffblick – Örgeli üben</title>
 <meta name="claude:search" content="Übungs-App fürs Schwyzerörgeli (B-Örgeli B/Es) im Querformat für Tablets. Stücke aus MusicXML, MIDI, MuseScore, PDF, Audiodateien oder Fotos von Noten werden in eine Örgeli-Fassung mit Griffen, Balgrichtung, Begleitstimme und Bass umgeschrieben. Üben mit Notenblatt, Knopfbild mit Buchstaben, Ich-Sicht und Ton im wählbaren Tempo. Dunkles Design, Bibliothek mit eigenen Stücken.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Noto+Music&display=swap" rel="stylesheet">
@@ -2245,15 +2245,35 @@ async function sniff(f) {
   if ((b[0] === 0xff && b[1] === 0xd8) || s.startsWith('\x89PNG') || s.startsWith('GIF8') || (s.startsWith('RIFF') && s.slice(8, 12) === 'WEBP') || /^image\//.test(type) || /\.(jpe?g|png|gif|webp|heic|heif)$/.test(name)) return 'img';
   const head = new TextDecoder().decode(b).replace(/^﻿/, '').trimStart();
   if (head.startsWith('<')) return 'xml';
+  if (head.startsWith('{')) return 'pieces';
   return 'audio';
 }
 async function loadAny(files) {
   if (!files.length) return;
   const kinds = await Promise.all(files.map(sniff));
+  if (kinds.includes('pieces')) return importPieces(files.filter((f, i) => kinds[i] === 'pieces'));
   if (kinds.every(k => k === 'img' || k === 'pdf')) { IMP = newImp('photo'); IMP.pkind = 'normal'; IMP.photos = []; IMP.fileName = ''; openImp(); await addSheets(files, kinds); return; }
   const i = kinds.findIndex(k => k === 'midi' || k === 'zip' || k === 'xml');
   if (i >= 0) return loadNotenFile(files[i]);
   return loadAudioFile(files[0]);
+}
+/* Stück-Datei (.json) übernehmen: Stücke, die jemand mit Griffblick vorbereitet hat */
+async function importPieces(files) {
+  let n = 0, bad = 0;
+  for (const f of files) {
+    try {
+      const o = JSON.parse(await f.text());
+      const list = Array.isArray(o.pieces) ? o.pieces : (o && o.src ? [o] : []);
+      list.forEach(p => {
+        if (!p || typeof p.id !== 'string' || !p.src || !p.title || !['griff', 'audio', 'text', 'xml', 'midi', 'photo'].includes(p.type)) { bad++; return; }
+        const q = JSON.parse(JSON.stringify(p));
+        if (q.rec && !R.db) delete q.rec;
+        storePiece(q); n++;
+      });
+    } catch (e) { bad++; }
+  }
+  closeDlgs(); showScreen('lib'); renderLib();
+  toast(n ? (n === 1 ? '1 Stück übernommen.' : n + ' Stücke übernommen.') + ' Du findest sie unter «Meine Stücke».' : 'In dieser Datei habe ich keine Stücke gefunden.');
 }
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
 async function loadPdfJs() {
