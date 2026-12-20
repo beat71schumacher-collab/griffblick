@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Cache-Control" content="no-cache">
-<script>window.GB_VERSION="20.12.2026 07:43";(function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.GB_VERSION){var u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString());}}}).catch(function(){});}catch(e){}})();</script>
+<script>window.GB_VERSION="20.12.2026 07:51";(function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.GB_VERSION){var u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString());}}}).catch(function(){});}catch(e){}})();</script>
 <title>Griffblick – Örgeli üben</title>
 <meta name="claude:search" content="Übungs-App fürs Schwyzerörgeli (B-Örgeli B/Es) im Querformat für Tablets. Stücke aus MusicXML, MIDI, MuseScore, PDF, Audiodateien oder Fotos von Noten werden in eine Örgeli-Fassung mit Griffen, Balgrichtung, Begleitstimme und Bass umgeschrieben. Üben mit Notenblatt, Knopfbild mit Buchstaben, Ich-Sicht und Ton im wählbaren Tempo. Dunkles Design, Bibliothek mit eigenen Stücken.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Noto+Music&display=swap" rel="stylesheet">
@@ -1453,14 +1453,16 @@ function layoutScore(arr) {
   });
   const leftOf = si => 50 + ks * 10 + (si === 0 ? 34 : 8);
   const systems = [];
-  const maxB = maxBarsFor(arr.barLen);
+  /* PL.sheetW: breiteres Blatt für den Ausdruck (sonst 640 wie in der App) */
+  const SW = PL.sheetW || 640, AV = SW - 4;
+  const maxB = PL.sheetW ? Math.round(maxBarsFor(arr.barLen) * SW / 640) : maxBarsFor(arr.barLen);
   bars.forEach(b => {
     let cur = systems[systems.length - 1];
-    if (!cur || (cur.bars.length && (cur.nat + b.nat > (636 - cur.left) / 0.9 || cur.bars.length >= maxB))) { cur = { bars: [], nat: 0, left: leftOf(systems.length) }; systems.push(cur); }
+    if (!cur || (cur.bars.length && (cur.nat + b.nat > (AV - cur.left) / 0.9 || cur.bars.length >= maxB))) { cur = { bars: [], nat: 0, left: leftOf(systems.length) }; systems.push(cur); }
     cur.bars.push(b); cur.nat += b.nat;
   });
   systems.forEach((sy, si) => {
-    const avail = 636 - sy.left;
+    const avail = AV - sy.left;
     let sc = avail / sy.nat;
     if (si === systems.length - 1 && si > 0 && sc > 1.25) sc = Math.max(1, Math.min(sc, 1.25));
     let x = sy.left;
@@ -1742,7 +1744,8 @@ function renderSheet() {
   const cur = a.events[PL.idx];
   const curSeg = cur ? (L.evSegs[PL.idx].find(s => PL.pos >= s.t - 1e-6 && PL.pos < s.t + s.d - 1e-6) || L.evSegs[PL.idx][0]) : null;
   const curSys = curSeg ? curSeg.sys : Math.floor(PL.pos / a.barLen / maxBarsFor(a.barLen));
-  const top = Math.max(0, Math.min(curSys, L.systems.length - 2));
+  /* PL.sheetTop: feste Zeile zeigen (für den Ausdruck), sonst die Zeile mit dem aktuellen Griff */
+  const top = PL.sheetTop != null ? PL.sheetTop : Math.max(0, Math.min(curSys, L.systems.length - 2));
   const m = [];
   const add = (style, label) => m.push(div(style, label));
   const clefSvg = T => '<svg style="position:absolute;left:6px;top:' + T + 'px" width="48" height="112" viewBox="0 0 48 112" aria-hidden="true"><text x="2" y="80" font-size="56" fill="#14161A" style="font-family:\'Noto Music\',serif">\u{1D11E}</text></svg>';
@@ -1869,8 +1872,8 @@ function renderSheet() {
       });
     }
   });
-  const H = Math.max(400, yy), fs = Math.min(1, 400 / H);
-  $('sheet').innerHTML = '<div style="position:absolute;left:' + ((640 - 640 * fs) / 2).toFixed(1) + 'px;top:0;width:640px;height:' + H + 'px;transform-origin:0 0;transform:scale(' + fs.toFixed(4) + ')">' + m.join('') + grips.join('') + '</div>';
+  const SW = PL.sheetW || 640, H = PL.sheetW ? yy + 8 : Math.max(400, yy), fs = PL.sheetW ? 1 : Math.min(1, 400 / H);
+  $('sheet').innerHTML = '<div style="position:absolute;left:' + ((SW - SW * fs) / 2).toFixed(1) + 'px;top:0;width:' + SW + 'px;height:' + H + 'px;transform-origin:0 0;transform:scale(' + fs.toFixed(4) + ')">' + m.join('') + grips.join('') + '</div>';
 }
 
 /* Knopfbild wie in der Vorlage: Buchstaben von oben nach unten */
@@ -2782,7 +2785,7 @@ loadFixedPieces();
   const end = () => { if (!st) return; st = null; $('gKeys').style.transition = 'transform .3s ease'; saveS(); };
   area.addEventListener('pointerup', end); area.addEventListener('pointercancel', end);
 })();
-window.__gb = { openPiece, get P() { return P; }, PL, S, IMP: () => IMP, loadNotenFile, loadAudioFile, REC };
+window.__gb = { openPiece, renderSheet, get P() { return P; }, PL, S, IMP: () => IMP, loadNotenFile, loadAudioFile, REC };
 }
 
 </script>
