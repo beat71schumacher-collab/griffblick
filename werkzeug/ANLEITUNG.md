@@ -14,12 +14,18 @@ Griffblick/                                   1q31WHStOSIYncccJ4qOMv4teJb0dXTq7
       Original von <Vorname> – <Titel> – Griffschrift.pdf | Noten.pdf | Foto 1.jpg … | Aufnahme.mp3
       Umschrift von Claude – <Titel> – Örgeli-Noten.pdf
     App-Dateien/                              1OBoDrgDrH8W3U1NGYf9sEboJeASTpHG4
-      Alle Stücke.json                        1ngCnu2izLfIkWXWQqkNIJJEJGhPPy22n   (öffnet der Vater in der App)
+      Alle Stücke.json                        (öffnet der Vater in der App)
       <Titel>.json                            ein Stück pro Datei
-      verarbeitet (nicht löschen).json        1BPOZS0l-O2MIHGM0B90HnzHdgoMoqFKD   [{id, name, modifiedTime, ergebnis, stueck}]
+      verarbeitet (nicht löschen).json        [{id, name, modifiedTime, ergebnis, stueck}]
 ```
 
+- Dateien in «App-Dateien» immer per Name suchen (`parentId = '1OBoDrgDrH8W3U1NGYf9sEboJeASTpHG4'`), nicht per fester id:
+  Der Connector kann den **Inhalt** einer Datei nicht überschreiben. Ersetzen heisst: neue Datei mit gleichem Namen
+  anlegen, danach die alte (von Claude angelegte) mit `trash_file` in den Papierkorb. Erst löschen, wenn die neue da ist.
 - «Alle Stücke.json» immer nach `id` zusammenführen: gleiche id ersetzen, neue anhängen, nichts löschen.
+- Angaben in den Stück-Dateien müssen zum Ordner passen: `label` = «Umschrift von Claude, Original von <Vorname>»,
+  `herkunft` mit Vorname, Vorlage, Ordner und Dateinamen (macht `mkpiece.py` mit den Argumenten Vorname und Vorlage).
+  Das PDF immer aus genau der Stück-Datei machen, die abgelegt wird.
 - Der Google-Drive-Connector kann Dateien, die er nicht selbst angelegt hat, nicht verschieben, umbenennen oder
   löschen. Die Originale im Eingang bleiben darum liegen; sie werden **kopiert** (`copy_file`). Welche Dateien
   im Eingang erledigt sind und gelöscht werden dürfen, steht in der Nachricht an Beat.
@@ -46,9 +52,11 @@ Griffblick/                                   1q31WHStOSIYncccJ4qOMv4teJb0dXTq7
    - Umschrift als PDF: `python3 /tmp/gb/werkzeug/umschrift_pdf.py stueck.json umschrift.pdf "<Vorlage, z. B. Griffschrift «Titel» von Komponist, hochgeladen von Vorname>"`
      und als `Umschrift von Claude – <Titel> – Örgeli-Noten.pdf` in den Stück-Ordner legen (`application/pdf`,
      `disableConversionToGoogleType: true`). Seite 1 des PDFs ansehen, ob alles lesbar ist.
-   - `<Titel>.json` in «App-Dateien» (neu anlegen, `contentMimeType` `application/json`,
-     `disableConversionToGoogleType: true`; gibt es sie schon, mit `update_file` ersetzen).
-   - «Alle Stücke.json» zusammenführen und ersetzen, `verarbeitet (nicht löschen).json` ergänzen und ersetzen.
+   - `<Titel>.json` in «App-Dateien» (`contentMimeType` `application/json`, `disableConversionToGoogleType: true`;
+     gibt es sie schon: neue anlegen, alte in den Papierkorb).
+   - «Alle Stücke.json» zusammenführen und ersetzen, `verarbeitet (nicht löschen).json` ergänzen und ersetzen
+     (beide wie oben: neu anlegen, alte in den Papierkorb). Danach «Alle Stücke.json» herunterladen und prüfen,
+     dass sie gültiges JSON ist und alle Stücke enthält.
 9. Beat **eine** Nachricht schicken (SendUserMessage): je Stück eine Zeile mit Titel, Quelle, Takte, Ergebnis der
    Prüfung und unsicheren Stellen; unlesbare Dateien mit Grund («unscharf, bitte neu fotografieren»);
    am Schluss «Im Ordner 1 erledigt, darf gelöscht werden: <Dateinamen>».
@@ -106,7 +114,7 @@ Melodie als Text (`c'4 d'8 e'8 | g'2. | r4 …`, siehe `txt2src.js`), dann
 ## Stück-Datei bauen und prüfen
 
 ```
-python3 /tmp/gb/werkzeug/mkpiece.py src.json "Titel" "Polka · Komponist" griff|text|audio "Bemerkung" stueck.json
+python3 /tmp/gb/werkzeug/mkpiece.py src.json "Titel" "Polka · Komponist" griff|text|audio "Bemerkung" stueck.json "" Vorname Griffschrift
 node /tmp/gb/werkzeug/check_piece.js stueck.json
 ```
 Bedingungen: «ohne Griff» = 0, Taktzahl passt zum Blatt (mit allen Wiederholungen), keine Fehlermeldung.
