@@ -1,0 +1,10 @@
+# Beispiel (frei erfunden, nur zum Zeigen des Formats) – 3/4
+# Griff: stufe[x] (x = 3. Reihe), mehrere Knöpfe mit +, /Dauer in Vierteln, Balg S (stossen) oder Z (ziehen), ~ = Haltebogen; r = Pause
+# Bass: eine Angabe je Schlag. Zahl (Griffschrift: G=1 … H=9), G = Grundbass, A = Akkord, - = Pause.
+#       Ohne Buchstabe gilt das Taktmuster (3/4: G A A, 4/4: G A G A, 2/4: G A).
+meter 3/4
+[auf] 2/1Z | - - -
+[T1] 4+2/2S 6/1S | 5 5 5
+[T2] 5+3/1Z 4/1Z 2/1Z | 4 4 4
+[T3] 4+2/3S | 5G 5A 5A
+form auf T1 T2 T3

@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Cache-Control" content="no-cache">
-<script>window.GB_VERSION="19.12.2026 19:33";(function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.GB_VERSION){var u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString());}}}).catch(function(){});}catch(e){}})();</script>
+<script>window.GB_VERSION="20.12.2026 07:15";(function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.GB_VERSION){var u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString());}}}).catch(function(){});}catch(e){}})();</script>
 <title>Griffblick – Örgeli üben</title>
 <meta name="claude:search" content="Übungs-App fürs Schwyzerörgeli (B-Örgeli B/Es) im Querformat für Tablets. Stücke aus MusicXML, MIDI, MuseScore, PDF, Audiodateien oder Fotos von Noten werden in eine Örgeli-Fassung mit Griffen, Balgrichtung, Begleitstimme und Bass umgeschrieben. Üben mit Notenblatt, Knopfbild mit Buchstaben, Ich-Sicht und Ton im wählbaren Tempo. Dunkles Design, Bibliothek mit eigenen Stücken.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Noto+Music&display=swap" rel="stylesheet">
@@ -1231,6 +1231,9 @@ function recClose() { if (REC.audio) REC.audio.pause(); $('recBar').classList.ad
 const S = Object.assign({ color: '#16A34A', boldIs: 'stoss', preview: true, loop: false, pct: 100, view: 'noten', gmode: 'flach', tilt: 48, turn: 18, side: 0,
   tremolo: 'mittel', vol: 0.8, bassOn: true, bassRow: true, written: true, flip: false, r1left: false, wake: true }, lsGet('gb2.settings') || {});
 const saveS = () => lsSet('gb2.settings', S);
+/* Noten-Ordner mit Beat (Google Drive): auf der Startseite zeigen, wenn die App einmal mit ?familie=1 geöffnet wurde */
+const FAM = { upload: 'https://drive.google.com/drive/folders/11c9FLInAQdDzd0J9Ds9FAfT4X5PP1nVH' };
+try { const q = new URLSearchParams(location.search).get('familie'); if (q === '1' || q === '0') { S.familie = q === '1'; saveS(); } } catch (e) {}
 
 /* ---------- Stücke ---------- */
 const FREUDE = "e'4 e' f' g' | g' f' e' d' | c' c' d' e' | e'4. d'8 d'2 | e'4 e' f' g' | g' f' e' d' | c' c' d' e' | d'4. c'8 c'2";
@@ -1520,9 +1523,23 @@ function pieceRow(p) {
     (link || del || rec ? '<div class="more">' + rec + link + del + '</div>' : '') + '</div>' +
     '<button class="playBig" data-act="open" data-v="' + esc(p.id) + '" aria-label="' + esc(p.title) + ' üben"><svg width="26" height="26" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Üben</button></div>';
 }
+function famBox() {
+  const ic = d => '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  return '<div style="border-radius:20px;border:2px solid #2563EB;background:#101827;padding:18px 22px;display:flex;flex-direction:column;gap:14px">' +
+    '<div class="libHead" style="margin:0">Noten-Ordner mit Beat</div>' +
+    '<div style="display:flex;gap:14px;flex-wrap:wrap">' +
+    '<a class="bigBtn sec" href="' + FAM.upload + '" target="_blank" rel="noopener">' + ic('<path d="M12 19V5M5 12l7-7 7 7"/>') + 'Noten hochladen</a>' +
+    '<label class="bigBtn" style="background:#2563EB">' + ic('<path d="M12 5v14M5 12l7 7 7-7"/>') + 'Neue Stücke holen<input type="file" id="fFam" accept=".json,application/json" multiple style="display:none"></label>' +
+    '</div>' +
+    '<ol style="margin:0;padding-left:24px;font-size:17px;line-height:1.5;color:#C9D0DA">' +
+    '<li>«Noten hochladen»: ein Foto, ein PDF oder eine MP3 in den Ordner legen.</li>' +
+    '<li>Claude schreibt neue Noten tagsüber alle 2 Stunden ins Örgeli-Format um.</li>' +
+    '<li>«Neue Stücke holen»: in Google Drive «Griffblick», dann «2 Fertige Stücke», dann «Alle Stücke.json» wählen.</li>' +
+    '</ol></div>';
+}
 function renderLib() {
   const own = Object.values(ownPieces()).sort((a, b) => (b.updated || 0) - (a.updated || 0));
-  let html = '';
+  let html = S.familie ? famBox() : '';
   /* Export nur in der GitHub-Version: in Claude darf die Seite keine Dateien herunterladen */
   const canExport = !window.claude;
   const exportBtn = canExport ? '<button class="btnS" data-act="exportStuecke" style="height:40px;font-size:15px;border-color:#16A34A;color:#86EFAC">stuecke.json exportieren</button>' : '';
@@ -2323,7 +2340,7 @@ function impSave() {
 }
 
 /* ---------- Dateien erkennen: Noten, MuseScore, PDF, Bilder, Audio ---------- */
-const FILE_IDS = ['fNoten', 'fNotenS', 'fNotenL', 'fAudio', 'fAudioS', 'fAudio2', 'fPhoto', 'fPhotoS', 'fPhotoL', 'fCam'];
+const FILE_IDS = ['fFam', 'fNoten', 'fNotenS', 'fNotenL', 'fAudio', 'fAudioS', 'fAudio2', 'fPhoto', 'fPhotoS', 'fPhotoL', 'fCam'];
 async function sniff(f) {
   let b;
   try { b = new Uint8Array(await f.slice(0, 64).arrayBuffer()); } catch (e) { return 'unknown'; }
@@ -2619,6 +2636,7 @@ function renderSet() {
     row('Reihen im Knopfbild', 'r1left', [['false', 'Reihe 3 links (beim Daumen)'], ['true', 'Reihe 1 links']]) +
     row('Knöpfe von oben nach unten', 'flip', [['false', 'Wie Vorlage'], ['true', 'Umgedreht']]) +
     row('Bildschirm beim Üben', 'wake', [['true', 'Anlassen'], ['false', 'Normal']]) +
+    row('Noten-Ordner mit Beat', 'familie', [['true', 'Auf der Startseite zeigen'], ['false', 'Ausblenden']]) +
     '</div><div class="note" style="margin-top:16px">Tonbelegung B/Es nach griffschrift-notation.de (Modell Schwyzer-Orgel_B). Melodie-Erkennung mit Basic Pitch von Spotify (Apache-Lizenz 2.0), läuft auf deinem Gerät. Fotos von Noten liest Claude.</div>' +
     '<div class="note" style="margin-top:8px">App-Version: ' + esc(window.GB_VERSION || 'Claude-Version (immer aktuell)') + '</div>' +
     '<div class="acts"><button class="btnP" data-act="close">Fertig</button></div>';
@@ -2631,7 +2649,7 @@ $('stage').addEventListener('click', ev => {
   const act = b.dataset.act, v = b.dataset.v;
   switch (act) {
     case 'new': $('dlgNew').classList.remove('hide'); return;
-    case 'close': closeDlgs(); if (scr === 'play') renderPlay(); return;
+    case 'close': closeDlgs(); if (scr === 'play') renderPlay(); else renderLib(); return;
     case 'open': openPiece(v); return;
     case 'del': {
       if (b.dataset.sure) { deletePiece(v); renderLib(); toast('Gelöscht.'); }
