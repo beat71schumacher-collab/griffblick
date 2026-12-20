@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Cache-Control" content="no-cache">
-<script>window.GB_VERSION="20.12.2026 07:15";(function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.GB_VERSION){var u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString());}}}).catch(function(){});}catch(e){}})();</script>
+<script>window.GB_VERSION="20.12.2026 07:43";(function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.GB_VERSION){var u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString());}}}).catch(function(){});}catch(e){}})();</script>
 <title>Griffblick – Örgeli üben</title>
 <meta name="claude:search" content="Übungs-App fürs Schwyzerörgeli (B-Örgeli B/Es) im Querformat für Tablets. Stücke aus MusicXML, MIDI, MuseScore, PDF, Audiodateien oder Fotos von Noten werden in eine Örgeli-Fassung mit Griffen, Balgrichtung, Begleitstimme und Bass umgeschrieben. Üben mit Notenblatt, Knopfbild mit Buchstaben, Ich-Sicht und Ton im wählbaren Tempo. Dunkles Design, Bibliothek mit eigenen Stücken.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Noto+Music&display=swap" rel="stylesheet">
@@ -1232,7 +1232,7 @@ const S = Object.assign({ color: '#16A34A', boldIs: 'stoss', preview: true, loop
   tremolo: 'mittel', vol: 0.8, bassOn: true, bassRow: true, written: true, flip: false, r1left: false, wake: true }, lsGet('gb2.settings') || {});
 const saveS = () => lsSet('gb2.settings', S);
 /* Noten-Ordner mit Beat (Google Drive): auf der Startseite zeigen, wenn die App einmal mit ?familie=1 geöffnet wurde */
-const FAM = { upload: 'https://drive.google.com/drive/folders/11c9FLInAQdDzd0J9Ds9FAfT4X5PP1nVH' };
+const FAM = { upload: 'https://drive.google.com/drive/folders/11c9FLInAQdDzd0J9Ds9FAfT4X5PP1nVH', ready: 'https://drive.google.com/drive/folders/1-TA2SCtWZ0vhlXZTvgFp8hFjRTTz6VIL' };
 try { const q = new URLSearchParams(location.search).get('familie'); if (q === '1' || q === '0') { S.familie = q === '1'; saveS(); } } catch (e) {}
 
 /* ---------- Stücke ---------- */
@@ -1529,12 +1529,13 @@ function famBox() {
     '<div class="libHead" style="margin:0">Noten-Ordner mit Beat</div>' +
     '<div style="display:flex;gap:14px;flex-wrap:wrap">' +
     '<a class="bigBtn sec" href="' + FAM.upload + '" target="_blank" rel="noopener">' + ic('<path d="M12 19V5M5 12l7-7 7 7"/>') + 'Noten hochladen</a>' +
+    '<a class="bigBtn sec" href="' + FAM.ready + '" target="_blank" rel="noopener">' + ic('<path d="M3 7h6l2 2h10v10H3z"/>') + 'Verfügbare Stücke</a>' +
     '<label class="bigBtn" style="background:#2563EB">' + ic('<path d="M12 5v14M5 12l7 7 7-7"/>') + 'Neue Stücke holen<input type="file" id="fFam" accept=".json,application/json" multiple style="display:none"></label>' +
     '</div>' +
     '<ol style="margin:0;padding-left:24px;font-size:17px;line-height:1.5;color:#C9D0DA">' +
     '<li>«Noten hochladen»: ein Foto, ein PDF oder eine MP3 in den Ordner legen.</li>' +
-    '<li>Claude schreibt neue Noten tagsüber alle 2 Stunden ins Örgeli-Format um.</li>' +
-    '<li>«Neue Stücke holen»: in Google Drive «Griffblick», dann «2 Fertige Stücke», dann «Alle Stücke.json» wählen.</li>' +
+    '<li>Claude schreibt neue Noten tagsüber alle 2 Stunden ins Örgeli-Format um. Danach steht das Stück unter «Verfügbare Stücke», mit Noten und Aufnahme. Die Datei im Hochlade-Ordner darf man dann löschen.</li>' +
+    '<li>«Neue Stücke holen»: in Google Drive «Griffblick», dann «2 Verfügbare Stücke», dann «App-Dateien», dann «Alle Stücke.json» wählen.</li>' +
     '</ol></div>';
 }
 function renderLib() {
